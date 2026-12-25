@@ -1,0 +1,272 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/_ohmygame/plugin-ui.css" />
+  <script type="module" src="/_ohmygame/ui/1/index.js"></script>
+  <style>
+    .vs-shell {
+      padding: var(--space-3, 12px);
+      display: grid;
+      gap: var(--space-3, 12px);
+    }
+    .vs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2, 8px);
+      width: 100%;
+    }
+    .vs-title {
+      font-weight: 600;
+      font-size: var(--text-md, 14px);
+      color: var(--color-text);
+    }
+    .preview-stage {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md, 8px);
+      background: var(--color-stage);
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .preview-stage video,
+    .preview-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #09090d;
+    }
+    .preview-empty {
+      color: var(--color-text-tertiary);
+      font-size: var(--text-xs, 11px);
+      text-align: center;
+      padding: var(--space-3, 12px);
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2, 8px);
+      align-items: center;
+      font-size: var(--text-xs, 11px);
+      color: var(--color-text-secondary);
+    }
+    .form-grid {
+      display: grid;
+      gap: var(--space-3, 12px);
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2, 8px);
+    }
+    .row-end {
+      display: flex;
+      align-items: end;
+      gap: var(--space-2, 8px);
+    }
+    .frames-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2, 8px);
+    }
+    .frame-card {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md, 8px);
+      background: var(--color-surface);
+      padding: var(--space-2, 8px);
+      display: grid;
+      gap: var(--space-1, 4px);
+    }
+    .frame-card.sheet {
+      grid-column: 1 / -1;
+      border-color: var(--color-border-strong);
+    }
+    .frame-caption {
+      font-size: var(--text-xs, 11px);
+      color: var(--color-text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .queue-list,
+    .cue-list {
+      display: grid;
+      gap: var(--space-2, 8px);
+    }
+    .queue-row,
+    .cue-row {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md, 8px);
+      background: var(--color-surface);
+      padding: var(--space-2, 8px);
+      display: grid;
+      gap: var(--space-2, 8px);
+    }
+    .queue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2, 8px);
+    }
+    .queue-name {
+      font-size: var(--text-xs, 11px);
+      font-family: var(--font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .inline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1, 4px);
+    }
+    .section-divider {
+      border-top: 1px solid var(--color-hairline);
+      padding-top: var(--space-3, 12px);
+      display: grid;
+      gap: var(--space-3, 12px);
+    }
+    .muted {
+      font-size: var(--text-xs, 11px);
+      color: var(--color-text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <omg-panel flush>
+    <div slot="header" class="vs-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="vs-title" id="panel-title">Video Studio</span>
+        <omg-status id="ffmpeg-status" tone="neutral">FFmpeg</omg-status>
+      </div>
+      <omg-button id="btn-refresh" size="sm" variant="ghost">Refresh</omg-button>
+    </div>
+
+    <div class="vs-shell">
+      <omg-banner id="ffmpeg-banner" tone="warning" hidden></omg-banner>
+      <omg-banner id="feedback-banner" hidden></omg-banner>
+
+      <div class="form-grid">
+        <omg-select id="active-video" label="Active Project Video"></omg-select>
+
+        <div class="preview-stage" id="preview-stage">
+          <div class="preview-empty" id="preview-empty">Select a project video to preview and analyze.</div>
+          <video id="video-player" controls playsinline hidden></video>
+          <img id="gif-player" alt="" hidden />
+        </div>
+
+        <div class="meta-strip" id="meta-strip"></div>
+      </div>
+
+      <omg-tabs id="main-tabs" value="analyze">
+        <omg-tab name="analyze" id="tab-analyze" heading="Analyze">
+          <div class="form-grid">
+            <omg-segmented id="frame-mode" label="Sampling Mode" value="even">
+              <option value="even">Evenly Spaced</option>
+              <option value="scene">Scene Changes</option>
+            </omg-segmented>
+
+            <div class="two-col">
+              <omg-input id="frame-count" type="number" min="1" max="36" value="8" label="Frames"></omg-input>
+              <omg-input id="frame-width" type="number" min="160" max="1920" step="40" value="720" label="Max Width (px)"></omg-input>
+            </div>
+
+            <omg-slider id="scene-threshold" min="0.05" max="0.9" step="0.05" value="0.3" label="Scene Sensitivity" hidden></omg-slider>
+            <omg-switch id="contact-sheet" label="Also render tiled contact sheet" checked></omg-switch>
+
+            <omg-button id="btn-extract" variant="primary" full>Extract Gameplay Keyframes</omg-button>
+
+            <div id="frames-gallery" class="frames-grid"></div>
+          </div>
+        </omg-tab>
+
+        <omg-tab name="trim" id="tab-trim" heading="Trim & GIF">
+          <div class="form-grid">
+            <div class="two-col">
+              <div class="form-grid" style="gap:6px;">
+                <omg-input id="trim-start" type="number" min="0" step="0.1" value="0" label="Start (sec)"></omg-input>
+                <omg-button id="btn-mark-start" size="sm" variant="ghost">Use Playhead</omg-button>
+              </div>
+              <div class="form-grid" style="gap:6px;">
+                <omg-input id="trim-end" type="number" min="0.1" step="0.1" value="6" label="End (sec)"></omg-input>
+                <omg-button id="btn-mark-end" size="sm" variant="ghost">Use Playhead</omg-button>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <omg-input id="trim-width" type="number" min="120" max="3840" step="40" placeholder="Original" label="Scale Width (px)"></omg-input>
+              <omg-input id="trim-fps" type="number" min="5" max="60" placeholder="Auto" label="FPS"></omg-input>
+            </div>
+
+            <omg-input id="trim-out-name" label="Output Name (optional)" placeholder="boss-highlight"></omg-input>
+            <omg-switch id="trim-gif" label="Export as high-quality GIF (palettegen/paletteuse)"></omg-switch>
+
+            <omg-button id="btn-trim" variant="primary" full>Export Trimmed Clip</omg-button>
+          </div>
+        </omg-tab>
+
+        <omg-tab name="trailer" id="tab-trailer" heading="Trailer & BGM">
+          <div class="form-grid">
+            <div class="muted" id="concat-heading">1. Concatenate Trailer Clips</div>
+            <div class="row-end">
+              <div style="flex:1;">
+                <omg-select id="concat-picker" label="Add Clip to Queue"></omg-select>
+              </div>
+              <omg-button id="btn-add-clip" size="md">Add</omg-button>
+            </div>
+
+            <div id="concat-queue" class="queue-list"></div>
+
+            <div class="two-col">
+              <omg-segmented id="concat-res" label="Resolution" value="1280x720">
+                <option value="1280x720">720p</option>
+                <option value="1920x1080">1080p</option>
+              </omg-segmented>
+              <omg-segmented id="concat-fps" label="FPS" value="30">
+                <option value="30">30 fps</option>
+                <option value="60">60 fps</option>
+              </omg-segmented>
+            </div>
+
+            <omg-button id="btn-concat" variant="primary" full>Concatenate Trailer MP4</omg-button>
+
+            <div class="section-divider">
+              <div class="muted" id="mix-heading">2. Mix BGM / Voiceover onto Active Video</div>
+              <omg-select id="bgm-audio" label="Project Audio Track"></omg-select>
+              <omg-slider id="bgm-volume" min="0" max="2" step="0.05" value="0.45" label="BGM Volume"></omg-slider>
+              <omg-input id="bgm-fade" type="number" min="0" max="30" step="0.5" value="1.5" label="Fade Out (sec)"></omg-input>
+              <omg-switch id="keep-orig-audio" label="Keep original gameplay audio" checked></omg-switch>
+              <omg-button id="btn-mix" variant="secondary" full>Mix Audio Track</omg-button>
+            </div>
+          </div>
+        </omg-tab>
+
+        <omg-tab name="subtitles" id="tab-subtitles" heading="Subtitles">
+          <div class="form-grid">
+            <div id="cue-list" class="cue-list"></div>
+            <div class="inline-actions">
+              <omg-button id="btn-add-cue" size="sm">+ Add Cue</omg-button>
+              <omg-button id="btn-cue-playhead" size="sm" variant="ghost">+ Cue at Playhead</omg-button>
+            </div>
+            <omg-input id="sub-font-size" type="number" min="12" max="72" value="24" label="Burn Font Size"></omg-input>
+            <omg-switch id="sub-burn" label="Burn subtitles onto active video"></omg-switch>
+            <omg-button id="btn-subtitles" variant="primary" full>Generate SRT / Burn Subtitles</omg-button>
+          </div>
+        </omg-tab>
+      </omg-tabs>
+    </div>
+
+    <div slot="footer" id="progress-footer" hidden>
+      <omg-progress id="job-progress" max="100" label="Processing video…"></omg-progress>
+    </div>
+  </omg-panel>
+
+  <script type="module" src="studio.js"></script>
+</body>
+</html>

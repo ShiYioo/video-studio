@@ -1,0 +1,71 @@
+{
+  "name": "video-studio",
+  "displayName": {
+    "en": "Video Studio",
+    "zh-CN": "视频工坊"
+  },
+  "version": "0.1.0",
+  "description": {
+    "en": "Analyze gameplay recordings via keyframe extraction and edit game trailers, GIFs, BGM mixes, and burned subtitles locally with FFmpeg",
+    "zh-CN": "使用本地 FFmpeg 对游戏录屏进行关键帧抽帧分析，并完成片段裁剪、高质量 GIF 导出、预告片拼接、配乐混音与字幕烧录"
+  },
+  "about": {
+    "en": "A native local FFmpeg workbench for game developers and coding agents. Extract evenly spaced or scene-change keyframes plus contact sheets from gameplay recordings so agents can study game mechanics and UI, or trim clips, export palette-optimized GIFs, concatenate multi-clip trailers, mix BGM tracks, and author or burn SRT subtitles — all offline on your machine.",
+    "zh-CN": "面向游戏开发者与编程智能体的本地 FFmpeg 视频工坊。支持从游戏录屏中按均匀间隔或场景变化抽取关键帧及网格总览图（方便智能体分析玩法与界面），并内置片段裁剪、高质量调色板 GIF 导出、多片段预告片拼接、背景音乐混音与 SRT 字幕生成/烧录，全部离线本地运行。"
+  },
+  "homepage": "https://github.com/ShiYioo/video-studio",
+  "icon": "assets/icon.svg",
+  "categories": ["video"],
+  "programs": {
+    "ffmpeg": {
+      "about": {
+        "en": "FFmpeg CLI for local video trimming, frame extraction, GIF encoding, audio mixing, and subtitle burning (macOS: brew install ffmpeg; Windows: winget install Gyan.FFmpeg; Linux: sudo apt install ffmpeg)",
+        "zh-CN": "本地 FFmpeg 命令行工具，用于抽帧、裁剪、GIF 编码、配乐混音与字幕烧录（macOS: brew install ffmpeg；Windows: winget install Gyan.FFmpeg；Linux: sudo apt install ffmpeg）"
+      },
+      "find": [
+        "ffmpeg",
+        "/opt/homebrew/bin/ffmpeg",
+        "/usr/local/bin/ffmpeg",
+        "/usr/bin/ffmpeg",
+        "C:/ffmpeg/bin/ffmpeg.exe"
+      ]
+    },
+    "ffprobe": {
+      "about": {
+        "en": "FFprobe CLI (bundled with FFmpeg) for inspecting video duration, resolution, frame rate, codecs, and audio streams",
+        "zh-CN": "FFprobe 命令行工具（随 FFmpeg 一同安装），用于读取视频时长、分辨率、帧率、编码与音轨元数据"
+      },
+      "find": [
+        "ffprobe",
+        "/opt/homebrew/bin/ffprobe",
+        "/usr/local/bin/ffprobe",
+        "/usr/bin/ffprobe",
+        "C:/ffmpeg/bin/ffprobe.exe"
+      ]
+    }
+  },
+  "entries": "./entries.mjs",
+  "pages": [
+    {
+      "id": "studio",
+      "place": "project",
+      "area": "right",
+      "file": "ui/studio.html",
+      "title": {
+        "en": "Video Studio",
+        "zh-CN": "视频工坊"
+      }
+    }
+  ],
+  "skills": "skills",
+  "try": [
+    {
+      "en": "Extract 8 keyframes and a contact sheet from gameplay.mp4 so we can study the HUD and combat loop.",
+      "zh-CN": "从 gameplay.mp4 抽取 8 张关键帧并生成总览网格图，帮我分析里面的 HUD 与战斗节奏。"
+    },
+    {
+      "en": "Trim the boss fight from 12s to 22s and export a crisp 640px GIF for our devlog.",
+      "zh-CN": "把 Boss 战录屏从第 12 秒裁到第 22 秒，导出 640px 宽的高质量 GIF 用于开发日志。"
+    }
+  ]
+}
